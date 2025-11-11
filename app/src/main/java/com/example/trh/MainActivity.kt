@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Button
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,7 +28,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
-
+import com.example.trh.ui.theme.InsideColor
+import com.example.trh.ui.theme.OutsideColor
 
 
 class MainActivity : ComponentActivity() {
@@ -73,23 +75,30 @@ fun TRHScreen(vm: TrhViewModel = viewModel()) {
                 onValueChange = { vm.setRhIn(it) },
                 valueRange = 0f..100f,
                 steps = 100 - 1,
+                colors = SliderDefaults.colors(
+                    thumbColor = InsideColor,
+                    activeTrackColor = InsideColor,
+                    inactiveTrackColor = InsideColor.copy(alpha = 0.3f),
+                    activeTickColor = InsideColor,
+                    inactiveTickColor = InsideColor
+                ),
                 modifier = Modifier.fillMaxWidth(screenWidthRatio)
 
             )
         }
 
-// --- KÖZÉPSŐ BLOKK: KÉT FÜGGŐLEGES SLIDER ---
+// --- MIDDLE BLOCK: TWO VERTICAL SLIDERS ---
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(squareSide),            // a sor magassága = cél magasság
+                .height(squareSide),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Bal: T_in
+            // Left: T_in
             Box(
                 modifier = Modifier
-                    .width(48.dp)               // „vastagság” + fogási zóna
+                    .width(48.dp)               // „thickness” + handling zone
                     .fillMaxHeight(),
                 contentAlignment = Alignment.Center
             ) {
@@ -98,14 +107,21 @@ fun TRHScreen(vm: TrhViewModel = viewModel()) {
                     onValueChange = { vm.setTIn(it) },
                     valueRange = -10f..30f,
                     steps = ((30f - (-10f)) / 0.1f).toInt() - 1,
+                    colors = SliderDefaults.colors(
+                        thumbColor = InsideColor,
+                        activeTrackColor = InsideColor,
+                        inactiveTrackColor = InsideColor.copy(alpha = 0.3f),
+                        activeTickColor = InsideColor,
+                        inactiveTickColor = InsideColor
+                    ),
                     modifier = Modifier
-                        .requiredWidth(squareSide) // !!! ez lesz a látható MAGASSÁG forgatás után
-                        .height(40.dp)            // csík vastagsága
-                        .graphicsLayer { rotationZ = 270f } // állóvá fordítjuk
+                        .requiredWidth(squareSide) // visual HEIGHT after rotation
+                        .height(40.dp)            // handle thickness
+                        .graphicsLayer { rotationZ = 270f } // rotate to stand
                 )
             }
 
-            // Jobb: T_out
+            // Right: T_out
             Box(
                 modifier = Modifier
                     .width(48.dp)
@@ -117,6 +133,13 @@ fun TRHScreen(vm: TrhViewModel = viewModel()) {
                     onValueChange = { vm.setTOut(it) },
                     valueRange = -10f..30f,
                     steps = ((30f - (-10f)) / 0.1f).toInt() - 1,
+                    colors = SliderDefaults.colors(
+                        thumbColor = OutsideColor,
+                        activeTrackColor = OutsideColor,
+                        inactiveTrackColor = OutsideColor.copy(alpha = 0.3f),
+                        activeTickColor = OutsideColor,
+                        inactiveTickColor = OutsideColor
+                    ),
                     modifier = Modifier
                         .requiredWidth(squareSide)
                         .height(40.dp)
@@ -125,128 +148,6 @@ fun TRHScreen(vm: TrhViewModel = viewModel()) {
             }
         }
 
-
-        /*
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(squareSide),                    // a sor vizuális magassága = a "négyzet" oldala
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // BAL: T_in
-            Box(
-                modifier = Modifier
-                    .height(squareSide)                // fix magasság
-                    .width(40.dp),                     // "vastagság"
-                contentAlignment = Alignment.Center
-            ) {
-                Slider(
-                    value = tIn,
-                    onValueChange = { vm.setTIn(it) },
-                    valueRange = -10f..30f,
-                    steps = 400 - 1,                    // 0.1 °C lépésköz
-                    modifier = Modifier
-                        .size(width = squareSide, height = 40.dp)
-                        //.fillMaxHeight()               // ← EZ A LÉNYEG!
-                        //.width(40.dp)                  // (a csík szélessége forgatás előtt)
-                        //.height(40.dp)                 // rövid csík a forgatás előtt
-                        //.fillMaxWidth()                // ebből lesz a vizuális magasság
-                        .graphicsLayer { rotationZ = 270f }
-                )
-            }
-
-            // JOBB: T_out
-            Box(
-                modifier = Modifier
-                    .height(squareSide)
-                    .width(40.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Slider(
-                    value = tOut,
-                    onValueChange = { vm.setTOut(it) },
-                    valueRange = -10f..30f,
-                    steps = 400 - 1,
-                    modifier = Modifier
-                        .size(width = squareSide, height = 40.dp)
-                        //.fillMaxHeight()               // ← EZ A LÉNYEG!
-                        //.width(40.dp)                  // (a csík szélessége forgatás előtt)
-                        //.height(40.dp)                 // rövid csík a forgatás előtt
-                        //.fillMaxWidth()                // ebből lesz a vizuális magasság
-                        .graphicsLayer { rotationZ = 270f }
-                )
-            }
-        }
-
-         */
-/*
-        // MIDDLE BLOCK: vertical sliders
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 96.dp)
-            //horizontalArrangement = Arrangement.Absolute.Left
-        ) {
-
-            Slider(
-                value = tIn,
-                onValueChange = { vm.setTIn(it) },
-                valueRange = -10f..30f,
-                steps = 400 - 1,
-                modifier = Modifier
-                    .fillMaxWidth(screenWidthRatio)
-                    .graphicsLayer { rotationZ = 270f }
-
-            )
-
-            Slider(
-                value = tOut,
-                onValueChange = { vm.setTOut(it) },
-                valueRange = -10f..30f,
-                steps = 400 - 1,
-                modifier = Modifier
-                    .fillMaxWidth(screenWidthRatio)
-                    .graphicsLayer { rotationZ = 270f }
-
-            )
-        }
-
-
-*/
-/*
-        // MIDDLE BLOCK: TWO VERTICAL SLIDERS
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(squareSide), // <<< row height equals set portion of screen width
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Left: T_in (left edge)
-            VerticalSlider(
-                value = tIn,
-                onValueChange = { vm.setTIn(it) },
-                valueRange = -10f..30f,
-                steps = ((30f - (-10f)) / 0.1f).toInt() - 1,
-                modifier = Modifier
-                    .height(squareSide) // <<< fixed height
-                    .width(40.dp)       // “thickness”
-            )
-
-            // Right: T_out (right edge)
-            VerticalSlider(
-                value = tOut,
-                onValueChange = { vm.setTOut(it) },
-                valueRange = -10f..30f,
-                steps = ((30f - (-10f)) / 0.1f).toInt() - 1,
-                modifier = Modifier
-                    .height(squareSide) // <<< same fixed height
-                    .width(40.dp)
-            )
-        }
-
- */
 
         // BOTTOM HORIZONTAL SLIDER (RH_out, centered arrangement, screenWidthRatio applied via fraction)
         Row(
@@ -260,6 +161,13 @@ fun TRHScreen(vm: TrhViewModel = viewModel()) {
                 onValueChange = { vm.setRhOut(it) },
                 valueRange = 0f..100f,
                 steps = 100 - 1,
+                colors = SliderDefaults.colors(
+                    thumbColor = OutsideColor,
+                    activeTrackColor = OutsideColor,
+                    inactiveTrackColor = OutsideColor.copy(alpha = 0.3f),
+                    activeTickColor = OutsideColor,
+                    inactiveTickColor = OutsideColor
+                ),
                 modifier = Modifier.fillMaxWidth(screenWidthRatio)
             )
         }
@@ -272,16 +180,16 @@ fun TRHScreen(vm: TrhViewModel = viewModel()) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text("  Inside")
-                Text("  T_in = ${"%.1f".format(tIn)} °C")
-                Text("  RH_in = ${rhIn.roundToInt()} %")                   // ← no decimals
-                Text("  VD_in = ${"%.2f".format(vdIn)} g/m³")
+                Text("  Inside", color = InsideColor)
+                Text("  T_in = ${"%.1f".format(tIn)} °C", color = InsideColor)
+                Text("  RH_in = ${rhIn.roundToInt()} %", color = InsideColor)  // ← no decimals
+                Text("  VD_in = ${"%.2f".format(vdIn)} g/m³", color = InsideColor)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("Outside  ")
-                Text("T_out = ${"%.1f".format(tOut)} °C  ")
-                Text("RH_out = ${rhOut.roundToInt()} %  ")                 // ← no decimals
-                Text("VD_out = ${"%.2f".format(vdOut)} g/m³  ")
+                Text("Outside  ", color = OutsideColor)
+                Text("T_out = ${"%.1f".format(tOut)} °C  ", color = OutsideColor)
+                Text("RH_out = ${rhOut.roundToInt()} %  ", color = OutsideColor)  // ← no decimals
+                Text("VD_out = ${"%.2f".format(vdOut)} g/m³  ", color = OutsideColor)
             }
         }
 
